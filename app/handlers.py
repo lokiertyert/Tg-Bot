@@ -7,7 +7,14 @@ def handle_message(message):
     text = message.get("text", "").strip()
     message_id = message.get("message_id")
 
-    if text.startswith("/start"):
+    if not text:
+        send_message(chat_id, "Я принимаю только текстовые сообщения.", reply_to_message_id=message_id)
+        return
+    
+    parts = text.split()
+    command = parts[0].lower()
+
+    if command == "/start":
         send_message(chat_id,
             "Привет! Я крипто-бот.\n"
             "Команды:\n"
@@ -19,8 +26,7 @@ def handle_message(message):
         )
         return
 
-    if text.startswith("/price"):
-        parts = text.split()
+    if command == "/price":
         if len(parts) != 2:
             send_message(chat_id, "Формат: /price BTC", reply_to_message_id=message_id)
             return
@@ -33,8 +39,7 @@ def handle_message(message):
         send_message(chat_id, f'{price["symbol"]}: ${price["usd"]:.4f}\n24h: {change_text}', reply_to_message_id=message_id)
         return
 
-    if text.startswith("/addalert"):
-        parts = text.split()
+    if command == "/addalert":
         if len(parts) != 3:
             send_message(chat_id, "Формат: /addalert BTC 70000", reply_to_message_id=message_id)
             return
@@ -51,7 +56,7 @@ def handle_message(message):
         send_message(chat_id, f'Уведомление #{alert["id"]} создано: цена на {symbol.upper()} станет больше чем {target}', reply_to_message_id=message_id)
         return
 
-    if text.startswith("/alertslist"):
+    if command == "/alertslist":
         alerts = get_by_chat(chat_id)
         if not alerts:
             send_message(chat_id, "Активных уведомлений нет.", reply_to_message_id=message_id)
@@ -62,8 +67,7 @@ def handle_message(message):
         send_message(chat_id, "\n".join(lines), reply_to_message_id=message_id)
         return
 
-    if text.startswith("/deletealert"):
-        parts = text.split()
+    if command == "/deletealert":    
         if len(parts) != 2:
             send_message(chat_id, "Формат: /deletealert 1", reply_to_message_id=message_id)
             return
