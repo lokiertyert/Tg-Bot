@@ -12,7 +12,7 @@ def alert_worker():
             for alert, current in triggered:
                 send_message(
                     alert["chat_id"],
-                    f'Сработал алерт #{alert["id"]}: {alert["symbol"]} = ${current:.4f}'
+                    f'Сработало уведомление #{alert["id"]}: цена на {alert["symbol"]} стала больше чем ${current:.4f}'
                 )
         except Exception:
             pass
